@@ -1,0 +1,86 @@
+version: 0.3.0.dev0
+name: qrios_ontology
+
+description: >
+  Defines the business concepts and relationships associated
+  with community hubs and individual hub visits within Qrios.
+
+ontology:
+
+  - concept: Hub
+    type: EntityType
+    description: >
+      A community hub or talking point where individuals
+      can access advice, guidance, information and support.
+      Hubs provide a location for people to discuss their
+      needs, receive assistance and be signposted to
+      appropriate services. Individuals may attend the
+      same or different hubs on multiple occasions.
+
+    identify_by: [has_name]
+
+    relationships:
+      - name: has_name
+        roles:
+          - concept: HubName
+        multiplicity: OneToOne
+        verbalizes:
+          - "{Hub} has the name {HubName}"
+
+      - name: has_organisation
+        roles: 
+          - concept: Organisation
+        multiplicity: ManyToOne
+        verbalizes: 
+          - "{Hub} belongs to an {Organisaion}"
+
+  - concept: HubName
+    type: ValueType
+    extends: [String]
+    description: The name of a community hub.
+
+  - concept: Organisation
+    type: EntityType
+    description: An organisation responsible for delivering, managing or coordinating community support services within Qrios. An organisation may operate multiple community hubs, providing individuals with access to advice, information, guidance and support.
+
+  - concept: Score
+    type: ValueType
+    extends: [Integer]
+    description: A score measured on a scale from 0 to 5.
+    requires: [0 <= Score, Score <= 5]
+
+  - concept: HubVisit
+    type: EntityType
+    description: >
+      An individual attendance at a community hub,
+      including the person's experience, wellbeing,
+      support needs and visit outcomes.
+
+    relationships:
+      - name: attended_hub
+        roles:
+          - concept: Hub
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{HubVisit} takes place at {Hub}"
+
+      - name: coping_score
+        roles:
+          - concept: Score
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{HubVisit} records how well the visitor feels they are coping, expressed as a {Score}"
+
+      - name: connected_score
+        roles:
+          - concept: Score
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{HubVisit} records how connected the visitor feels to the people who are important to them, expressed as a {Score}"
+
+      - name: control_score
+        roles:
+          - concept: Score
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{HubVisit} records how much control the visitor feels they have over their life, expressed as a {Score}"
