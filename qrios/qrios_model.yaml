@@ -1,0 +1,125 @@
+version: "0.3.0.dev0"
+
+name: qrios_semantic_model
+
+description: >
+  Community hub data containing records of individual hub visits,
+  including attendance, demographics, wellbeing, experiences,
+  advice, guidance and visit outcomes.
+
+ai_context:
+  instructions: >
+    This semantic model represents question responses stored
+    within the answers JSONB column of the underlying
+    PostgreSQL table.
+
+    All defined semantic fields represent values stored
+    within this JSONB column, rather than individual
+    physical database columns.
+
+    Only query the answers column when retrieving,
+    filtering, grouping or aggregating question responses.
+
+    Always use the defined PostgreSQL expression for
+    each semantic field.
+
+    Do not query other physical columns or invent JSONB keys.
+
+    Each row represents one community hub visit.
+    Use COUNT(*) to calculate the number of visits.
+    Do not interpret visits as unique visitors.
+    Do not treat missing responses as zero.
+
+datasets:
+  - name: hub_visits
+    source: stat-dev.public.test_answers
+
+
+    description: >
+      Records of people attending community hubs.
+      Each row represents an individual hub visit.
+      A person may attend a hub multiple times.
+
+    ai_context:
+      synonyms:
+        - Hub visits
+        - Visits
+        - Attendances
+        - Talking point visits
+
+      instructions: >
+        Use hub_attended_date_attended as the default date field
+        for attendance analysis, visit trends and time-based
+        analysis of hub visits.
+        Count rows to determine the number of visits.
+        Do not interpret the number of visits as the number
+        of unique visitors.
+        Do not treat missing rating responses as zero.
+        Always use the defined field expressions to retrieve
+        values.
+        Do not invent physical columns or JSONB keys.
+
+    nonportable_extensions:
+      - vendor_name: STAT
+        data:
+          storage:
+            jsonb_columns:
+              - column: answers
+                structure: object
+                description: >
+                  Contains question-and-answer key-value pairs.
+                  Each key corresponds to a semantic question
+                  field and each value contains the recorded
+                  answer.
+                example:
+                  talking_point_attended: 'Mapleland'
+          grain: One row per community hub visit
+          default_time_field: hub_attended_date_attended
+
+    fields:
+
+      # Semantic question fields stored within answers JSONB
+
+      - name: talking_point_attended
+        datatype: String
+        label: Which talking point did you attend?
+        description: The community hub the person attended.
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "answers->>'talking_point_attended'"
+        ai_context:
+          synonyms:
+            - Hub
+            - Location
+            - Community centre
+            - Talking point
+        nonportable_extensions:
+          - vendor_name: STAT
+            data:
+              options:
+                - Mapleland
+                - Mapleshire City Centre
+                - Maple Asda
+                - Maple Tesco
+
+      - name: hub_attended_date_attended
+        datatype: Date
+        label: When did you attend the talking point?
+        description: >
+          The actual date the person attended the community hub.
+          This is the primary date for attendance analysis.
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "NULLIF(answers->>'hub_attended_date_attended', '')::date"
+        dimension:
+          is_time: true
+        ai_context:
+          synonyms:
+            - Visit date
+            - Attendance date
+            - Date attended
+          instructions: >
+            Use this field by default when analysing visits
+            over time, rather than created_at.
