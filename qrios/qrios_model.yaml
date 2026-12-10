@@ -32,8 +32,8 @@ ai_context:
 
 datasets:
   - name: hub_visits
-    source: stat-dev.public.test_answers
-
+    source: public.test_answers
+    primary_key: [id]
 
     description: >
       Records of people attending community hubs.
@@ -80,32 +80,51 @@ datasets:
 
       # Semantic question fields stored within answers JSONB
 
-      - name: talking_point_attended
+      - name: id
+        datatype: Integer
+        description: Unique identifier for a hub visit.
+        expression: 
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "(answers->>'id')::integer"
+
+      - name: original_visit_id
+        datatype: Integer
+        description: The unique identifier of the original visit associated with the current visit. References the id field of the original visit record and enables comparisons between initial and subsequent visits, including changes in wellbeing scores and other recorded outcomes. A null value indicates that no original visit has been linked.
+        expression: 
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "(answers->>'original_visit_id')::integer"
+
+        ai_context:
+          synonyms:
+            - Initial visit identifier
+            - First visit reference
+            - Original attendance identifier
+
+      - name: hub_attended
         datatype: String
-        label: Which talking point did you attend?
-        description: The community hub the person attended.
+        description: The hub the person attended.
         expression:
           nonportable_dialects:
             - dialect: POSTGRES
-              expression: "answers->>'talking_point_attended'"
+              expression: "answers->>'hub_attended'"
         ai_context:
           synonyms:
             - Hub
             - Location
             - Community centre
             - Talking point
-        nonportable_extensions:
-          - vendor_name: STAT
-            data:
-              options:
-                - Mapleland
-                - Mapleshire City Centre
-                - Maple Asda
-                - Maple Tesco
+
+      - name: organisation
+        datatype: String
+        description:   The organisation responsible for delivering, managing or coordinating the community hub attended by the visitor. An organisation may operate multiple community hubs, allowing attendance and service outcomes to be analysed across all hubs operated by that organisation.
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "answers->>'organisation'"
 
       - name: hub_attended_date_attended
         datatype: Date
-        label: When did you attend the talking point?
         description: >
           The actual date the person attended the community hub.
           This is the primary date for attendance analysis.
@@ -123,3 +142,222 @@ datasets:
           instructions: >
             Use this field by default when analysing visits
             over time, rather than created_at.
+
+      - name: hub_attended_reason_for_visit
+        datatype: String
+        description: The reason the person visited the hub.
+        expression:
+          nonportable_dialects: 
+            - dialect: POSTGRES
+              expression: "answers->>'hub_attended_reason_for_visit'"
+        
+      - name: first_visit
+        datatype: String
+        description: Was it the persons first visit to the hub about the issue.
+        expression:
+          nonportable_dialects: 
+            - dialect: POSTGRES
+              expression: "answers->>'first_visit'"
+
+              
+      - name: demographics_age_band
+        datatype: String
+        description: The age band the person falls into.
+        expression:
+          nonportable_dialects: 
+            - dialect: POSTGRES
+              expression: "answers->>'demographics_age_band'"
+              
+      - name: demographics_postcode
+        datatype: String
+        description: The home postcode of the person visiting the hub.
+        expression:
+          nonportable_dialects: 
+            - dialect: POSTGRES
+              expression: "answers->>'demographics_postcode'"
+
+      - name: demographics_gender
+        datatype: String
+        description: Whether the person is male, female, non-binary, or prefer not to say.
+        expression:
+          nonportable_dialects: 
+            - dialect: POSTGRES
+              expression: "answers->>'demographics_gender'"
+
+      - name: demographics_disability
+        datatype: String
+        description: Whether the person identifies as having a disability.
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "answers->>'demographics_disability'"
+
+      - name: demographics_ethnicity
+        datatype: String
+        description: The self-reported ethnicity of the person visiting the hub.
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "answers->>'demographics_ethnicity'"
+
+      - name: demographics_ethnicity_detail
+        datatype: String
+        description: Further detail about the person's self-reported ethnicity.
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "answers->>'demographics_ethnicity_detail'"
+
+      - name: demographics_referral
+        datatype: String
+        description: How the person became aware of or was referred to the community hub.
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "answers->>'demographics_referral'"
+
+      - name: wellbeing_coping
+        datatype: Integer
+        description: >
+          How well the person feels they are coping with daily challenges.
+          Scored from 0 (not at all well) to 5 (completely well).
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "(answers->>'wellbeing_coping')::integer"
+
+      - name: wellbeing_connected
+        datatype: Integer
+        description: >
+          How connected the person feels to those who are important to them.
+          Scored from 0 (not at all connected) to 5 (completely connected).
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "(answers->>'wellbeing_connected')::integer"
+
+      - name: wellbeing_control
+        datatype: Integer
+        description: >
+          How much control the person feels they have over their life.
+          Scored from 0 (not at all in control) to 5 (completely in control).
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "(answers->>'wellbeing_control')::integer"
+
+      - name: wellbeing_safe
+        datatype: Integer
+        description: >
+          How safe the person feels in their home or community.
+          Scored from 0 (not at all safe) to 5 (completely safe).
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "(answers->>'wellbeing_safe')::integer"
+
+      - name: wellbeing_support
+        datatype: Integer
+        description: >
+          How easily the person feels they can access the support
+          they need to do the things they enjoy.
+          Scored from 0 (not at all easily) to 5 (completely easily).
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "(answers->>'wellbeing_support')::integer"
+
+      - name: wellbeing_satisfaction
+        datatype: Integer
+        description: >
+          How satisfied the person feels with their life overall.
+          Scored from 0 (not at all satisfied) to 10 (completely satisfied).
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "(answers->>'wellbeing_satisfaction')::integer"
+
+      - name: experience_venue
+        datatype: Integer
+        description: >
+          How suitable the person felt the community hub venue was.
+          Scored from 0 (not at all suitable) to 5 (completely suitable).
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "(answers->>'experience_venue')::integer"
+
+      - name: experience_welcome
+        datatype: Integer
+        description: >
+          How welcome the person felt when attending the community hub.
+          Scored from 0 (not at all welcome) to 5 (completely welcome).
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "(answers->>'experience_welcome')::integer"
+
+      - name: experience_accessibility
+        datatype: Integer
+        description: >
+          How easy it was for the person to get to the community hub
+          on the day of their visit.
+          Scored from 0 (not at all easy) to 5 (completely easy).
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "(answers->>'experience_accessibility')::integer"
+
+      - name: experience_info
+        datatype: Integer
+        description: >
+          The extent to which the person felt they received the information,
+          advice and guidance they needed during their visit.
+          Scored from 0 (not at all) to 5 (completely).
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "(answers->>'experience_info')::integer"
+
+      - name: experience_outcome
+        datatype: Integer
+        description: >
+          How satisfied the person felt with the outcome of their
+          community hub visit.
+          Scored from 0 (not at all satisfied) to 5 (completely satisfied).
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "(answers->>'experience_outcome')::integer"
+
+      - name: experience_recommend
+        datatype: Integer
+        description: >
+          The extent to which the person would recommend the community hub
+          to others in similar circumstances.
+          Scored from 0 (not at all) to 5 (completely).
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "(answers->>'experience_recommend')::integer"
+
+
+    metrics:
+    
+      - name: count_visits
+        datatype: Integer
+        description: The total number of recorded community hub visits.
+        expression:
+          sql: "COUNT(*)"
+    
+      - name: average_coping_score
+        datatype: Decimal
+        description: The average self-reported coping score across hub visits.
+        expression:
+          sql: "AVG(wellbeing_coping)"
+
+      - name: average_satisfaction_score
+        datatype: Decimal
+        description: The average overall life satisfaction score.
+        expression:
+          sql: "AVG(wellbeing_satisfaction)"

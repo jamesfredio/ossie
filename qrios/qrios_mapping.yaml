@@ -1,0 +1,244 @@
+version: "0.3.0.dev0"
+
+name: qrios_mapping
+
+description: >
+  Maps fields from the Qrios semantic model to
+  concepts defined within the Qrios ontology.
+
+ontology_ref:
+  name: qrios_ontology
+
+semantic_model_ref:
+  name: qrios_semantic_model
+
+
+concept_mappings:
+
+  - concept: Hub
+
+    # Maps the ontology concept to the semantic model.
+    object_mappings:
+      - expression: hub_visits.hub_attended
+
+    # Maps the relationships of the ontology concept.
+    link_mappings:
+
+      # Identifies the source object for the relationships.
+      - object_mapping:
+          expression: hub_visits.hub_attended
+
+        # Maps the relationships of the source object.
+        children:
+          - relationship: operated_by
+
+            # Identifies the target object.
+            object_mapping:
+              concept: Organisation
+              expression: hub_visits.organisation
+
+  # Ontology concept being mapped.
+  - concept: WellbeingScores
+
+    # Maps individual collections of wellbeing scores
+    # to the semantic model using the visit ID.
+    object_mappings:
+      - expression: hub_visits.id
+
+    # Maps relationships defined in the ontology.
+    link_mappings:
+
+      # Identifies the source object (WellbeingScores).
+      - object_mapping:
+          expression: hub_visits.id
+
+        # Maps the relationships of the source object.
+        children:
+
+          - relationship: coping_score
+            object_mapping:
+              concept: Score0to5
+              expression: hub_visits.wellbeing_coping
+
+          - relationship: connected_score
+            object_mapping:
+              concept: Score0to5
+              expression: hub_visits.wellbeing_connected
+
+          - relationship: control_score
+            object_mapping:
+              concept: Score0to5
+              expression: hub_visits.wellbeing_control
+
+          - relationship: safe_score
+            object_mapping:
+              concept: Score0to5
+              expression: hub_visits.wellbeing_safe
+
+          - relationship: support_score
+            object_mapping:
+              concept: Score0to5
+              expression: hub_visits.wellbeing_support
+
+          - relationship: satisfaction_score
+            object_mapping:
+              concept: Score0to10
+              expression: hub_visits.wellbeing_satisfaction
+
+
+  - concept: Organisation
+    object_mappings: 
+      - expression: hub_visits.organisation
+
+
+  - concept: ExperienceScores
+    object_mappings: 
+      - expression: hub_visits.id
+
+    link_mappings:
+
+      - object_mapping:
+          expression: hub_visits.id
+
+        # Maps the relationships of the source object.
+        children:
+
+          - relationship: venue_score
+            object_mapping:
+              concept: Score0to5
+              expression: hub_visits.experience_venue
+
+          - relationship: welcome_score
+            object_mapping:
+              concept: Score0to5
+              expression: hub_visits.experience_welcome
+              
+          - relationship: accessibility_score
+            object_mapping:
+              concept: Score0to5
+              expression: hub_visits.experience_accessibility
+
+            - relationship: info_score
+            object_mapping:
+              concept: Score0to5
+              expression: hub_visits.experience_info
+
+            - relationship: outcome_score
+            object_mapping:
+              concept: Score0to5
+              expression: hub_visits.experience_outcome
+
+            - relationship: recommend_score
+            object_mapping:
+              concept: Score0to5
+              expression: hub_visits.experience_recommend
+
+
+
+  - concept: VisitorDemographics
+    object_mappings: 
+      - expression: hub_visits.id
+
+    link_mappings:
+
+      - object_mapping:
+          expression: hub_visits.id
+
+        # Maps the relationships of the source object.
+        children:
+        
+          - relationship: age_band
+            object_mapping:
+              concept: String
+              expression: hub_visits.demographics_age_band
+
+          - relationship: postcode
+            object_mapping:
+              concept: String
+              expression: hub_visits.demographics_postcode
+
+          - relationship: gender
+            object_mapping:
+              concept: String
+              expression: hub_visits.demographics_gender
+
+          - relationship: disability_status
+            object_mapping:
+              concept: String
+              expression: hub_visits.demographics_disability
+
+          - relationship: caring_responsibilities
+            object_mapping:
+              concept: String
+              expression: hub_visits.demographics_care_for_children
+
+          - relationship: ethnicity
+            object_mapping:
+              concept: String
+              expression: hub_visits.demographics_ethnicity
+
+          - relationship: ethnicity_detail
+            object_mapping:
+              concept: String
+              expression: hub_visits.demographics_ethnicity_detail
+
+  - concept: Visit
+    object_mappings: 
+      - expression: hub_visits.id
+
+    link_mappings:
+
+      - object_mapping:
+          expression: hub_visits.id
+
+        children:
+        
+          - relationship: attended_hub
+            object_mapping:
+              concept: Hub
+              expression: hub_visits.hub_attended
+
+          - relationship: attended_date
+            object_mapping:
+              concept: Hub
+              expression: hub_visits.hub_attended_date_attended
+
+          - relationship: attendance_date
+            object_mapping:
+              concept: Date
+              expression: hub_visits.hub_attended_date_attended
+
+          - relationship: reason_for_visit
+            object_mapping:
+              concept: String
+              expression: hub_visits.hub_attended_reason_for_visit
+
+          - relationship: first_visit_for_issue
+            object_mapping:
+              concept: String
+              expression: hub_visits.first_visit
+
+          - relationship: hear_about_us
+            object_mapping:
+              concept: String
+              expression: hub_visits.demographics_referral
+
+          - relationship: visitor_demographics
+            object_mapping:
+              concept: VisitorDemographics
+              expression: hub_visits.id
+
+          - relationship: wellbeing_scores
+            object_mapping:
+              concept: WellbeingScores
+              expression: hub_visits.id
+
+          - relationship: experience_scores
+            object_mapping:
+              concept: ExperienceScores
+              expression: hub_visits.id
+
+          - relationship: original_visit
+            object_mapping:
+              concept: Visit
+              expression: hub_visits.original_visit

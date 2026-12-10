@@ -1,4 +1,5 @@
-version: 0.3.0.dev0
+version: "0.3.0.dev0"
+
 name: qrios_ontology
 
 description: >
@@ -6,6 +7,26 @@ description: >
   with community hubs and individual hub visits within Qrios.
 
 ontology:
+
+  # ---- Value types --------------------------------------------------------
+
+  - concept: Score0to5
+    type: ValueType
+    extends: [Integer]
+    description: A score measured on a scale from 0 to 5.
+    requires:
+      - "0 <= Score0to5"
+      - "Score0to5 <= 5"
+
+  - concept: Score0to10
+    type: ValueType
+    extends: [Integer]
+    description: A score measured on a scale from 0 to 10.
+    requires:
+      - "0 <= Score0to10"
+      - "Score0to10 <= 10"
+
+  # ---- Entity types --------------------------------------------------------
 
   - concept: Hub
     type: EntityType
@@ -17,70 +38,325 @@ ontology:
       appropriate services. Individuals may attend the
       same or different hubs on multiple occasions.
 
-    identify_by: [has_name]
+    identify_by: [name]
 
     relationships:
-      - name: has_name
+      - name: name
         roles:
-          - concept: HubName
+          - concept: String
         multiplicity: OneToOne
         verbalizes:
-          - "{Hub} has the name {HubName}"
-
-      - name: has_organisation
-        roles: 
+          - "{Hub} has the name {String}"
+          
+      - name: operated_by
+        roles:
           - concept: Organisation
         multiplicity: ManyToOne
-        verbalizes: 
-          - "{Hub} belongs to an {Organisaion}"
+        verbalizes:
+          - "{Hub} is operated by {Organisation}"
 
-  - concept: HubName
-    type: ValueType
-    extends: [String]
-    description: The name of a community hub.
+  - concept: WellbeingScores
+    type: EntityType
+    description: >
+      A collection of self-reported wellbeing scores recorded
+      during an individual community hub visit, covering the
+      visitor's ability to cope with daily challenges, social
+      connectedness, control over their life, perceived safety
+      in their home or community, access to support and
+      overall life satisfaction.
 
-  - concept: Organisation
+    identify_by: [visit_id]
+
+    relationships:
+    
+      - name: visit_id
+        roles:
+          - concept: Integer
+        multiplicity: OneToOne
+        verbalizes:
+          - "{WellbeingScores} is identified by the visit identifier {Integer}"
+  
+      - name: coping_score
+        roles:
+          - concept: Score0to5
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{WellbeingScores} records how well the visitor feels they are coping with daily challenges, expressed as a {Score0to5}"
+
+      - name: connected_score
+        roles:
+          - concept: Score0to5
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{WellbeingScores} records how connected the visitor feels, expressed as a {Score0to5}"
+
+      - name: control_score
+        roles:
+          - concept: Score0to5
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{WellbeingScores} records how much control the visitor feels they have over their life, expressed as a {Score0to5}"
+
+      - name: safe_score
+        roles:
+          - concept: Score0to5
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{WellbeingScores} records how safe the visitor feels in their home or community, expressed as a {Score0to5}"
+
+      - name: support_score
+        roles:
+          - concept: Score0to5
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{WellbeingScores} records how easily the visitor can access the support they need to do the things they enjoy, expressed as a {Score0to5}"
+
+      - name: satisfaction_score
+        roles:
+          - concept: Score0to10
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{WellbeingScores} records how satisfied the visitor feels with their life overall, expressed as a {Score0to10}"
+
+ - concept: Organisation
     type: EntityType
     description: An organisation responsible for delivering, managing or coordinating community support services within Qrios. An organisation may operate multiple community hubs, providing individuals with access to advice, information, guidance and support.
 
-  - concept: Score
-    type: ValueType
-    extends: [Integer]
-    description: A score measured on a scale from 0 to 5.
-    requires: [0 <= Score, Score <= 5]
+    identify_by: [name]
+    
+    relationships:
+    - name: name
+      roles:
+        - concept: String
+      multiplicity: OneToOne
+      verbalizes:
+        - "{Organisation} has the name {String}"
 
-  - concept: HubVisit
+
+  - concept: NextSteps
     type: EntityType
     description: >
-      An individual attendance at a community hub,
-      including the person's experience, wellbeing,
-      support needs and visit outcomes.
+      A collection of agreed actions and general notes recorded
+      during a community hub visit to help improve the visitor's
+      wellbeing or address their support needs.
+
+      Next steps may include connecting the visitor with local
+      support, providing information or guidance, accessing
+      services or introducing them to other organisations
+      and partners.
+
+      Actions should be clear, achievable and agreed jointly
+      with the visitor wherever possible. No personal or
+      identifying information should be recorded.
+
+
+
+  - concept: ExperienceScores
+    type: EntityType
+    description: >
+      Section in Qrios which asks multiple questions
+      about a person's experience of attending a community hub,
+      including the suitability of the venue, accessibility,
+      advice and guidance received, and satisfaction with
+      the outcome of their visit.
+
+    identify_by: [visit_id]
 
     relationships:
+
+      - name: visit_id
+        roles:
+          - concept: Integer
+        multiplicity: OneToOne
+        verbalizes:
+          - "{ExperienceScores} is identified by the visit identifier {Integer}"
+
+      - name: venue_score
+        roles:
+          - concept: Score0to5
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ExperienceScores} records how suitable the visitor found the venue, expressed as a {Score0to5}"
+
+      - name: welcome_score
+        roles:
+          - concept: Score0to5
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ExperienceScores} records how welcome the visitor felt during their visit, expressed as a {Score0to5}"
+
+      - name: accessibility_score
+        roles:
+          - concept: Score0to5
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ExperienceScores} records how easy it was for the visitor to get to the hub on the day of their visit, expressed as a {Score0to5}"
+
+      - name: info_score
+        roles:
+          - concept: Score0to5
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ExperienceScores} records the extent to which the visitor received the information, advice or guidance they needed, expressed as a {Score0to5}"
+
+      - name: outcome_score
+        roles:
+          - concept: Score0to5
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ExperienceScores} records how satisfied the visitor was with the outcome of their visit, expressed as a {Score0to5}"
+
+      - name: recommend_score
+        roles:
+          - concept: Score0to5
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{ExperienceScores} records the visitor's willingness to recommend the hub to someone in a similar position, expressed as a {Score0to5}"
+
+  - concept: VisitorDemographics
+    type: EntityType
+    description: >
+      A collection of self-reported demographic information
+      and personal circumstances recorded during an individual
+      community hub visit, including age, home postcode,
+      gender, disability status, caring responsibilities
+      and ethnicity.
+
+      This information describes the visitor at the time of
+      their attendance and does not uniquely identify them
+      or enable individuals to be tracked across visits.
+
+    relationships:
+      - name: age_band
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{VisitorDemographics} records the visitor's age band as {String}"
+
+      - name: postcode
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{VisitorDemographics} records the visitor's home postcode as {String}"
+
+      - name: gender
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{VisitorDemographics} records how the visitor describes their gender as {String}"
+
+      - name: disability_status
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{VisitorDemographics} records whether the visitor considers themselves to have a disability, expressed as {String}"
+
+      - name: caring_responsibilities
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{VisitorDemographics} records whether the visitor cares for children and their associated age group, expressed as {String}"
+
+      - name: ethnicity
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{VisitorDemographics} records how the visitor describes their ethnicity as {String}"
+
+      - name: ethnicity_detail
+        roles:
+          - concept: String
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{VisitorDemographics} records additional information about the visitor's ethnicity as {String}"
+
+  - concept: Visit
+    type: EntityType
+    description: >
+      An individual recorded attendance at a community hub,
+      including the hub attended, date of attendance, reason
+      for visiting and how the visitor became aware of the service.
+
+      A visit may include visitor demographics, wellbeing scores,
+      experience scores and agreed next steps.
+
+      Each visit represents a separate attendance rather than
+      a unique individual. A person may attend the same or
+      different community hubs on multiple occasions.
+
+    relationships:
+          
       - name: attended_hub
         roles:
           - concept: Hub
         multiplicity: ManyToOne
         verbalizes:
-          - "{HubVisit} takes place at {Hub}"
+          - "{Visit} takes place at {Hub}"
 
-      - name: coping_score
+      - name: attendance_date
         roles:
-          - concept: Score
+          - concept: Date
         multiplicity: ManyToOne
         verbalizes:
-          - "{HubVisit} records how well the visitor feels they are coping, expressed as a {Score}"
+          - "{Visit} takes place on {Date}"
 
-      - name: connected_score
+      - name: reason_for_visit
         roles:
-          - concept: Score
+          - concept: String
+        verbalizes:
+          - "{Visit} records a reason for attendance as {String}"
+
+      - name: first_visit_for_issue
+        roles:
+          - concept: String
         multiplicity: ManyToOne
         verbalizes:
-          - "{HubVisit} records how connected the visitor feels to the people who are important to them, expressed as a {Score}"
+          - "{Visit} records whether this is the visitor's first attendance regarding this particular issue, expressed as {String}"
 
-      - name: control_score
+      - name: hear_about_us
         roles:
-          - concept: Score
+          - concept: String
         multiplicity: ManyToOne
         verbalizes:
-          - "{HubVisit} records how much control the visitor feels they have over their life, expressed as a {Score}"
+          - "{Visit} records how the visitor became aware of the community hub as {String}"
+
+      - name: visitor_demographics
+        roles:
+          - concept: VisitorDemographics
+        multiplicity: OneToOne
+        verbalizes:
+          - "{Visit} contains demographic information recorded as {VisitorDemographics}"
+
+      - name: wellbeing_scores
+        roles:
+          - concept: WellbeingScores
+        multiplicity: OneToOne
+        verbalizes:
+          - "{Visit} contains the visitor's self-reported wellbeing responses as {WellbeingScores}"
+
+      - name: experience_scores
+        roles:
+          - concept: ExperienceScores
+        multiplicity: OneToOne
+        verbalizes:
+          - "{Visit} contains the visitor's experience responses as {ExperienceScores}"
+
+      - name: original_visit
+        roles:
+          - concept: Visit
+        multiplicity: ManyToOne
+        verbalizes:
+          - "{Visit} is linked to an original {Visit}, where known, enabling comparison of wellbeing scores and other recorded outcomes between visits."
+
+      - name: next_steps
+        roles:
+          - concept: NextSteps
+        multiplicity: OneToOne
+        verbalizes:
+          - "{Visit} records the agreed actions and additional details as {NextSteps}"
