@@ -12,7 +12,6 @@ ontology_ref:
 semantic_model_ref:
   name: qrios_semantic_model
 
-
 concept_mappings:
 
   - concept: Hub
@@ -118,17 +117,17 @@ concept_mappings:
               concept: Score0to5
               expression: hub_visits.experience_accessibility
 
-            - relationship: info_score
+          - relationship: info_score
             object_mapping:
               concept: Score0to5
               expression: hub_visits.experience_info
 
-            - relationship: outcome_score
+          - relationship: outcome_score
             object_mapping:
               concept: Score0to5
               expression: hub_visits.experience_outcome
 
-            - relationship: recommend_score
+          - relationship: recommend_score
             object_mapping:
               concept: Score0to5
               expression: hub_visits.experience_recommend
@@ -200,11 +199,6 @@ concept_mappings:
 
           - relationship: attended_date
             object_mapping:
-              concept: Hub
-              expression: hub_visits.hub_attended_date_attended
-
-          - relationship: attendance_date
-            object_mapping:
               concept: Date
               expression: hub_visits.hub_attended_date_attended
 
@@ -241,4 +235,4 @@ concept_mappings:
           - relationship: original_visit
             object_mapping:
               concept: Visit
-              expression: hub_visits.original_visit
+              expression: hub_visits.original_visit_id

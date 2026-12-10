@@ -88,14 +88,6 @@ datasets:
             - dialect: POSTGRES
               expression: "(answers->>'id')::integer"
 
-      - name: original_visit_id
-        datatype: Integer
-        description: The unique identifier of the original visit associated with the current visit. References the id field of the original visit record and enables comparisons between initial and subsequent visits, including changes in wellbeing scores and other recorded outcomes. A null value indicates that no original visit has been linked.
-        expression: 
-          nonportable_dialects:
-            - dialect: POSTGRES
-              expression: "(answers->>'original_visit_id')::integer"
-
         ai_context:
           synonyms:
             - Initial visit identifier
@@ -119,6 +111,7 @@ datasets:
       - name: organisation
         datatype: String
         description:   The organisation responsible for delivering, managing or coordinating the community hub attended by the visitor. An organisation may operate multiple community hubs, allowing attendance and service outcomes to be analysed across all hubs operated by that organisation.
+        expression: 
           nonportable_dialects:
             - dialect: POSTGRES
               expression: "answers->>'organisation'"
@@ -211,6 +204,14 @@ datasets:
       - name: demographics_referral
         datatype: String
         description: How the person became aware of or was referred to the community hub.
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "answers->>'demographics_referral'"
+
+      - name: demographics_care_for_children
+        datatype: String
+        description: If the person cares for children.
         expression:
           nonportable_dialects:
             - dialect: POSTGRES
@@ -341,6 +342,17 @@ datasets:
             - dialect: POSTGRES
               expression: "(answers->>'experience_recommend')::integer"
 
+      - name: original_visit_id
+        datatype: Integer
+        description: >
+          The unique identifier of the original hub visit,
+          used to link subsequent visits to the original visit and 
+          enable analysis of changes in outcomes over time. 
+          Null if the visit is not linked to an original visit.
+        expression:
+          nonportable_dialects:
+            - dialect: POSTGRES
+              expression: "(answers->>'original_visit_id')::integer"
 
     metrics:
     

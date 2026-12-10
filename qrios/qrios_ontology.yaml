@@ -118,7 +118,7 @@ ontology:
         verbalizes:
           - "{WellbeingScores} records how satisfied the visitor feels with their life overall, expressed as a {Score0to10}"
 
- - concept: Organisation
+  - concept: Organisation
     type: EntityType
     description: An organisation responsible for delivering, managing or coordinating community support services within Qrios. An organisation may operate multiple community hubs, providing individuals with access to advice, information, guidance and support.
 
@@ -226,7 +226,17 @@ ontology:
       their attendance and does not uniquely identify them
       or enable individuals to be tracked across visits.
 
+    identify_by: [visit_id]
+
     relationships:
+
+      - name: visit_id
+        roles:
+          - concept: Integer
+        multiplicity: OneToOne
+        verbalizes:
+          - "{VisitorDemographics} is identified by the visit identifier {Integer}"
+
       - name: age_band
         roles:
           - concept: String
@@ -290,7 +300,16 @@ ontology:
       a unique individual. A person may attend the same or
       different community hubs on multiple occasions.
 
+    identify_by: [visit_id]
+
     relationships:
+
+      - name: visit_id
+        roles:
+          - concept: Integer
+        multiplicity: OneToOne
+        verbalizes:
+          - "{Visit} is identified by the visit identifier {Integer}"
           
       - name: attended_hub
         roles:
@@ -299,12 +318,12 @@ ontology:
         verbalizes:
           - "{Visit} takes place at {Hub}"
 
-      - name: attendance_date
+      - name: attended_date
         roles:
           - concept: Date
         multiplicity: ManyToOne
         verbalizes:
-          - "{Visit} takes place on {Date}"
+          - "{Visit} takes place on {attended_date}"
 
       - name: reason_for_visit
         roles:
